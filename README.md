@@ -1,4 +1,4 @@
-# Archi agent evaluation: harness and pseudonymizing relay
+# Archi agent evaluation
 
 This repository holds the code behind the paper *Evaluating Operational AI Agents with Archi*
 (preprint link to be added). It contains:
