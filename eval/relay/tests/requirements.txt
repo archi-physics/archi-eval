@@ -1,0 +1,10 @@
+# Tests: tests/run_all.py and tests/redteam/relay_cases.py drive the relay with real OpenAI and LangChain clients.
+#   pip install -r tests/requirements.txt      (in a virtual environment, Python 3.10 or newer)
+# langchain-openai is pinned: tests/harness.py clears langchain_openai.chat_models._client_utils._cached_async_httpx_client,
+# which newer releases no longer have; with the newest openai and langchain-openai 7 integration tests fail. The
+# other pins are the tested set (with pydantic 2.14.4, langsmith 0.16.8, tiktoken 0.14.0 as pip resolved them).
+-r ../requirements.txt
+openai==2.20.0
+langchain-openai==1.1.10
+langchain-core==1.2.13
+httpx==0.27.2

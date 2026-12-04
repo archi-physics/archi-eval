@@ -1,0 +1,56 @@
+# An example run config (runcfg.py, okg-run/1) for launch.py: the paper's `graph` setup (examples/compops/
+# paper-rerun.toml, variant paper-graph) on one host, answered by the variant's GPT-6 Luna at medium effort, three
+# tries per question, graded afterwards by the eval config's [judge] in two passes. Every /path/to/... is a
+# placeholder for a path on the run's host. For a $0 dry start set dry_run = true, workers = 1, attempts = 1, drop
+# [judge] and give the run another name.
+schema = "okg-run/1"
+name = "paper-graph-1"
+note = "paper-graph, all questions x 3 tries"
+host = "host-a"
+timed = true
+workers = 6
+attempts = 3
+
+[harness]
+dir = "/path/to/checkout"                      # a checkout of this repository at the commit to run
+label = "harness checkout"
+python = "/path/to/venv/bin/python"
+
+[setup]
+eval_config = "examples/compops/paper-rerun.toml"
+variant = "paper-graph"
+extra_args = ["--max-model-turns", "30", "--tool-call-safety-cap", "200"]
+
+[questions]
+set = "paper"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"   # your question set's digest
+
+[model]
+name = "openai-direct/gpt-6-luna"
+effort = "medium"
+
+[okg]
+generation = "from-server"        # read from the server's reply when the run starts
+build_commit = "0000000000000000000000000000000000000000"                  # the okg commit the server runs
+
+[okg.server]                      # a knowledge-graph MCP server that is already running
+url = "http://127.0.0.1:6983/mcp"
+token_file = "/path/to/private/mcp.token"
+
+[env]
+CMS_EVAL_HOME = "{work}"          # the spend ledger's folder
+CMS_PAPER_KEY_DIR = "/path/to/question-set"
+OPENAI_API_KEY_FILE = "/path/to/private/openai.key"
+CMS_LIVE_RUCIO_URL = "http://127.0.0.1:7001/mcp"
+CMS_LIVE_DBS_URL = "http://127.0.0.1:7002/mcp"
+CMS_LIVE_TOKEN_FILE = "/path/to/private/live-token"
+
+[resume]
+tries = 3
+wait_s = 120
+
+[judge]                           # score.py --config: the [judge] block's facts judge, facts only, two passes
+passes = 2
+parallel = true
+attempts_parallel = true
+scores = "facts"

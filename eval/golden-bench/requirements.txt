@@ -1,0 +1,10 @@
+# The eval harness's Python packages (Python 3.12).
+# mcp 2 removed Server.list_tools, which fixtures.py uses: keep mcp below 2.
+mcp>=1.30,<2
+httpx>=0.28,<1
+psycopg[binary]>=3.3,<4
+uvicorn>=0.30
+starlette>=0.40
+# tests only
+pytest>=8
+pyyaml>=6   # optional: for YAML deployment files in tests

@@ -1,0 +1,23 @@
+# The live MCP servers of the paper's CompOps setups (paper-rerun.toml): read-only Rucio and DBS servers, queried at
+# run time. The servers run outside the harness. Before a run, supply in the environment:
+#   CMS_LIVE_RUCIO_URL   the streamable-HTTP MCP URL of your read-only Rucio server (e.g. http://127.0.0.1:<port>/mcp)
+#   CMS_LIVE_DBS_URL     the streamable-HTTP MCP URL of your read-only DBS server
+#   CMS_LIVE_TOKEN_FILE  a mode-600 file holding the bearer token the servers take (a server that takes no token
+#                        still needs the file: put any placeholder text in it)
+schema = "okg-live-tools/1"
+method = "live"            # production services at run time
+okg_instructions = false   # the frozen prompt only: the knowledge graph's served instructions are not appended
+
+[[endpoints]]
+name = "rucio"
+url = "${CMS_LIVE_RUCIO_URL}"
+token_file = "${CMS_LIVE_TOKEN_FILE}"
+tools = "all"
+server = "rucio-mcp 0.1.1, CMS Rucio"
+
+[[endpoints]]
+name = "dbs"
+url = "${CMS_LIVE_DBS_URL}"
+token_file = "${CMS_LIVE_TOKEN_FILE}"
+tools = "all"
+server = "dbs-mcp, CMS DBS reader"

@@ -1,0 +1,12 @@
+# masker_v6.py (contextual name finders). Install torch (the CPU build is enough), transformers, spacy, tokenizers and
+# sentencepiece first (tested: Python 3.10, torch 2.6.0+cpu, transformers 4.57.6, spacy 3.8.7), then
+#   pip install --only-binary :all: --no-deps -r requirements_v6.txt
+# (or install into a folder with --target <folder> and put that folder on the relay's sys.path).
+# GLiNER weights: download knowledgator/gliner-pii-base-v1.0 to a local folder and set WS_MASKER_GLINER to it.
+presidio-analyzer==2.2.365
+presidio-anonymizer==2.2.365
+gliner==0.2.30
+tldextract==5.4.0
+requests-file==3.0.1
+phonenumbers==9.0.43
+en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl

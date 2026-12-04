@@ -1,0 +1,28 @@
+Third-party material in this repository
+
+1. eval/golden-bench/judge.py contains Archi's answer-comparator prompt (qa-answer-comparator-v3), copied
+   verbatim from https://github.com/archi-physics/archi, branch preview/eval, commit aa42e2a2
+   (src/evaluation/qa/constants.py).
+   eval/golden-bench/rubric.py contains the answer-quality rubric of A2rchi, Archi's predecessor, copied verbatim
+   from https://github.com/archi-physics/archi, commit a0e86aa0fecaaad6f3fc4de55516fbf59f744037
+   (scripts/run_evaluation.py).
+   Both are under the MIT License:
+
+   Copyright (c) 2023 The archi Team
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+   to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions
+   of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+2. eval/relay/masker/test_common_words.txt is a small list of common English words taken from wordfreq
+   (https://github.com/rspeer/wordfreq) by Robyn Speer. wordfreq's word-frequency data is licensed CC BY-SA 4.0
+   (https://creativecommons.org/licenses/by-sa/4.0/), and so is this file. The relay's full stop-word file is not
+   included: eval/relay/README.md explains how to build it from wordfreq.
+
+3. The relay's masker v6 uses Microsoft Presidio (MIT), GLiNER (Apache-2.0) with the
+   knowledgator/gliner-pii-base-v1.0 weights, and spaCy (MIT) with en_core_web_lg. They are installed
+   separately and not included here.

@@ -1,0 +1,5 @@
+# test output and relay logs (counts only, still never committed)
+tests/_out/
+logs/
+# the full common-word list (made with wordfreq, see README.md) stays out of git
+masker/stop_en_top60k.txt

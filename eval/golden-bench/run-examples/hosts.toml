@@ -1,0 +1,19 @@
+# An example hosts file for launch.py (runcfg.py, okg-hosts/1). The host with no `ssh` is the one the launcher runs
+# on; it keeps the log, the state and the results index. Each host needs its own copy of the harness (launcher = its
+# launch.py). Every /path/to/... is a placeholder for a path on that host.
+schema = "okg-hosts/1"
+
+[hosts.host-a]
+work = "/path/to/launch-work"
+python = "/path/to/venv/bin/python"
+launcher = "/path/to/checkout/eval/golden-bench/launch.py"
+timed_runs = 1      # timed runs at once (their tool and model seconds are compared)
+max_runs = 3        # any runs at once, judging included
+
+[hosts.host-b]
+ssh = "host-b"
+work = "/path/to/launch-work"
+python = "/path/to/venv/bin/python"
+launcher = "/path/to/checkout/eval/golden-bench/launch.py"
+timed_runs = 1
+max_runs = 3

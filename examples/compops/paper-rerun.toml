@@ -1,0 +1,134 @@
+# The CompOps setups of the paper ("Evaluating Operational AI Agents with Archi"), answered by this harness's own
+# agent loop. Each setup is a variant; the answering model is a per-run setting (run.py --answerer /
+# --answerer-effort), so models x setups are runs of these variants. Every answer is graded afterwards by score.py
+# with the facts judge in [judge] (answer.judge = "after").
+#
+# The question set (golden set) is private and is not in the repository: it is read from ${CMS_PAPER_KEY_DIR}, an
+# export_dir folder holding benchmark.json and labels.json. To pin your own set, add `sha256 = "<digest>"` under
+# [golden_set] (the digest export_dir.digest computes for the folder); another set is then refused.
+# Model calls and the judge can go through a pseudonymizing relay: point OKG_EVAL_OPENAI_URL (and, for a compat/
+# model, --compat-base-url) at it.
+schema = "okg-eval/1"
+eval = "cms-compops-paper"
+deployment = "cms"
+owner = "the paper's authors"
+changes_log = "CHANGES.md"
+
+[golden_set]
+loader = "export_dir"
+path = "${CMS_PAPER_KEY_DIR}"
+
+[answer]
+system_prompt = "../../eval/golden-bench/prompts/paper-none.md"
+okg_mode = "off"
+leakage_guard = false   # the cases name no forbidden source
+judge = "after"         # answer only; score.py grades with [judge] below
+
+[spend]
+ledger = "${CMS_EVAL_HOME}/paper-rerun-ledger.jsonl"
+run_cap_usd = 1000.0         # ledger-wide cap over every run.py run on this ledger
+run_reserve_usd = 0.05
+score_budget_usd = 60.0
+
+# The facts judge: GPT-6 Luna at xhigh through OpenAI's API, with Archi's answer-comparator v3 prompt (judge.py), one
+# pass.
+[judge]
+facts = {name = "luna", backend = "openai-direct", model = "gpt-6-luna", reasoning_effort = "xhigh", max_tokens = 32000, passes = 1}
+
+# The setups. Two compared setups differ in one thing: the knowledge-store tools and the prompt's paragraph on them
+# (prompts/paper-*.md share every other line). Live Rucio and DBS in every setup with tools.
+[variants.paper-none]
+description = "no tools: the base prompt only (paper setup `none`)"
+arm = "none"
+system_prompt = "../../eval/golden-bench/prompts/paper-none.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+judge = "after"
+
+[variants.paper-vector]
+description = "vector: Qwen3-4B vector search (1,000-character chunks, top 5) and whole-document reads, no grep, no shell; live Rucio and DBS (paper setup `vector`)"
+arm = "corpus-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-vector.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+corpus_search = true
+corpus_file_tools = true
+corpus_grep = false
+judge = "after"
+
+[variants.paper-grep]
+description = "grep: file search (grep) and whole-document reads, no vector search, no shell; live Rucio and DBS (paper setup `grep`)"
+arm = "corpus-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-grep.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+corpus_file_tools = true
+judge = "after"
+
+[variants.paper-hybrid]
+description = "hybrid: Qwen3-4B vector search (1,000-character chunks, top 5), file search (grep) and whole-document reads, no shell; live Rucio and DBS (paper setup `hybrid`)"
+arm = "corpus-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-hybrid.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+corpus_search = true
+corpus_file_tools = true
+judge = "after"
+
+# Ablation: search without whole-document reads, the passages or matching lines only.
+[variants.paper-vector-only]
+description = "vector-only: Qwen3-4B vector search (1,000-character chunks, top 5), no document reads, no grep, no shell; live Rucio and DBS (paper setup `vector-only`)"
+arm = "corpus-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-vector-only.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+corpus_search = true
+judge = "after"
+
+[variants.paper-grep-only]
+description = "grep-only: file search (grep, matching lines), no document reads, no vector search, no shell; live Rucio and DBS (paper setup `grep-only`)"
+arm = "corpus-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-grep-only.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+corpus_file_tools = true
+corpus_read = false
+judge = "after"
+
+[variants.paper-graph]
+description = "graph: the knowledge graph's six read tools and run (never query), served instructions not appended; live Rucio and DBS (paper setup `graph`)"
+arm = "okg-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-graph.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+okg_tools = ["inspect", "search", "expand", "filter", "map", "aggregate", "run"]
+judge = "after"
+
+[variants.paper-shell]
+description = "shell: the harness's bash over the corpus files (read-only, no network, 60 s per command, 20 KiB output); live Rucio and DBS (paper setup `shell`)"
+arm = "corpus-live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-shell.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+shell = "with-tools"
+shell_timeout_s = 60
+judge = "after"
+
+# Control: the shell setup with no live tools, to measure what Rucio and DBS add.
+[variants.paper-shell-nolive]
+description = "shell without live tools: the harness's bash over the corpus files (read-only, no network, 60 s per command, 20 KiB output); no Rucio, no DBS (control `shell-nolive`)"
+arm = "corpus"
+system_prompt = "../../eval/golden-bench/prompts/paper-shell-nolive.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+shell = "with-tools"
+shell_timeout_s = 60
+judge = "after"
+
+# Control: the live services alone, no knowledge store (none / live-only / shell-nolive / shell = a 2x2 of knowledge
+# store x live tools).
+[variants.paper-live-only]
+description = "live-only: the live Rucio and DBS servers alone, no knowledge store, no shell (control `live-only`)"
+arm = "live"
+live_tools = "live-tools-rucio-dbs.toml"
+system_prompt = "../../eval/golden-bench/prompts/paper-live-only.md"
+answerer = {model = "openai-direct/gpt-6-luna", reasoning_effort = "medium"}
+judge = "after"

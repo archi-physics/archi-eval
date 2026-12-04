@@ -1,0 +1,3 @@
+# The relay (relay.py) needs Python 3.10 or newer and aiohttp. The position rules of both maskers need nothing
+# else; the name finders of masker v6 are in masker/requirements_v6.txt.
+aiohttp==3.9.5
